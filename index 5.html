@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>OSINT Explorer</title><style>:root{font-family:system-ui,Arial;background:#0b1424;color:#eaf1fa}*{box-sizing:border-box}body{margin:0}header{padding:28px max(20px,calc((100vw - 1100px)/2));background:#13233a;border-bottom:1px solid #33445d}h1{margin:0;font-size:2rem}header p{color:#adbed3;margin:7px 0}main{max-width:1100px;margin:24px auto;padding:0 18px}.panel{background:#14253c;border:1px solid #33465f;border-radius:16px;padding:20px;margin-bottom:18px}form{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:12px;align-items:end}label{display:block;font-size:.85rem;color:#b7c8db;margin-bottom:6px}input,select,button{width:100%;padding:12px;border-radius:9px;border:1px solid #50637d;background:#0b1829;color:white;font:inherit}button{cursor:pointer;background:#39b8b3;color:#061a23;border:0;font-weight:700}button:focus-visible,a:focus-visible{outline:3px solid #ffe08a;outline-offset:3px}.secondary{background:#273e58;color:#e9f4ff}.toolbar{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.toolbar button{width:auto}.muted{color:#adbed3}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:14px}.card{background:#14253c;border:1px solid #33465f;border-radius:13px;padding:17px;display:flex;flex-direction:column;gap:12px}.card h3{font-size:1.04rem;line-height:1.45;margin:0}.card a{color:#81ded7}.meta{font-size:.82rem;color:#a7bed6}.card footer{display:flex;gap:8px;margin-top:auto}.card footer button{width:auto;font-size:.82rem;padding:8px 12px}.pill{display:inline-block;padding:5px 9px;border-radius:30px;background:#28445b;color:#c9f5ee;font-size:.8rem}.notice{border-left:3px solid #e5b35c;padding-left:12px}.tabs{display:flex;gap:8px;margin-bottom:16px}.tabs button{width:auto}.tabs button[aria-pressed=true]{background:#39b8b3;color:#061a23}#status{min-height:24px}@media(max-width:720px){form{grid-template-columns:1fr 1fr}form>div:first-child{grid-column:1/-1}form>button{grid-column:1/-1}}@media(max-width:420px){form{grid-template-columns:1fr}form>div:first-child,form>button{grid-column:auto}}
+/* Hybrid intelligence workspace */
+header{padding-top:18px;padding-bottom:18px} main{max-width:1450px}
+main>section:first-child{position:sticky;top:0;z-index:20;box-shadow:0 8px 22px #06111f99}
+.workspace{display:grid;grid-template-columns:minmax(310px,.9fr) minmax(380px,1.1fr);gap:18px;align-items:start}
+.workspace #intelPanel{position:sticky;top:190px;max-height:calc(100vh - 205px);overflow:auto}
+.report-pane{min-width:0;padding:15px}.report-pane #newsView>section.panel{padding:8px 4px;border:0;background:transparent;margin:0 0 12px}
+.report-pane #cards{grid-template-columns:1fr;max-height:65vh;overflow:auto;padding-right:4px}
+.report-pane #socialPanel{padding:0;border:0;background:transparent;margin:0}
+.report-pane #socialCards{grid-template-columns:1fr;max-height:65vh;overflow:auto;padding-right:4px}
+.view-nav{display:flex;gap:7px;position:sticky;top:0;background:#14253c;padding:0 0 13px;z-index:3;flex-wrap:wrap}
+.view-nav button{width:auto;padding:10px 14px;background:#263e58;color:#eaf1fa}
+.view-nav button[aria-selected=true]{background:#39b8b3;color:#061a23}
+#intelBody li{overflow-wrap:anywhere} .report-pane .card{padding:13px;gap:8px}
+@media(max-width:850px){
+ main>section:first-child{position:static;box-shadow:none}
+ .workspace{display:flex;flex-direction:column;gap:0}
+ .workspace #intelPanel{position:static;max-height:none;overflow:visible;width:100%}
+ .report-pane{width:100%;padding:12px}
+ .view-nav{position:sticky;top:0;flex-wrap:nowrap;overflow:auto}
+ .view-nav button{flex:1;min-width:76px;padding:10px 7px;font-size:.91rem}
+ .workspace[data-view=summary] .report-pane{display:block;padding:0;border:0;background:transparent;margin:0}
+ .workspace[data-view=summary] #newsView,.workspace[data-view=summary] #socialPanel{display:none!important}
+ .workspace[data-view=summary] #intelPanel{display:block}
+ .workspace:not([data-view=summary]) #intelPanel{display:none}
+ .workspace:not([data-view=summary]) .report-pane{display:block}
+ .report-pane #cards,.report-pane #socialCards{max-height:none;overflow:visible}
+}
+
+@media(min-width:851px){.workspace>.view-nav{grid-column:2;grid-row:1;margin:0 0 -7px 0;align-self:start}.workspace #intelPanel{grid-column:1;grid-row:1 / span 2}.workspace .report-pane{grid-column:2;grid-row:2}}
+@media(max-width:850px){.workspace>.view-nav{order:0;width:100%;margin:0 0 12px}.workspace #intelPanel{order:1}.workspace .report-pane{order:2}}
+@media(max-width:850px){.workspace[data-view=summary] .report-pane{display:none!important}}
+</style></head><body><header><h1>◉ OSINT Explorer</h1><p>Open-source geopolitical reporting research workspace</p></header><main><section class="panel"><form id="searchForm"><div><label for="topic">Geopolitical topic or event</label><input id="topic" maxlength="180" placeholder="Enter search term, country, or actor" required=""/></div><div><label for="window">Time window</label><select id="window"><option value="24h">Past 24 hours</option><option selected="" value="7d">Past 7 days</option><option value="1month">Past month</option><option value="3months">Past 3 months</option></select></div><div><label for="language">Source language</label><select id="language"><option value="all">All languages</option><option selected="" value="english">English</option><option value="spanish">Spanish</option><option value="french">French</option><option value="arabic">Arabic</option></select></div><button type="submit">Search reporting</button></form><p class="muted notice">Results are media coverage, not verified incidents. Check original sources and corroborate claims independently.</p></section><div class="workspace" id="workspace"><nav aria-label="Reporting views" class="view-nav" id="viewNav"><button data-view="summary" id="view-summary" type="button">Summary</button><button data-view="news" id="view-news" type="button">News</button><button data-view="bluesky" id="view-bluesky" type="button">Bluesky</button><button data-view="saved" id="view-saved" type="button">Saved</button></nav><section aria-labelledby="intelTitle" class="panel" id="intelPanel"><div class="toolbar"><div><h2 id="intelTitle" style="margin:0 0 8px">Here’s what’s happening</h2><p class="muted" id="intelStatus">Search a topic to see a short overview before the article links.</p></div><button class="secondary" id="copyBrief" type="button">Copy brief</button></div><div aria-live="polite" id="intelBody"></div><p class="muted notice">A factual overview of retrieved headlines, not an AI-generated assessment. Follow the original links below for context and verification.</p></section><div class="report-pane panel" id="reportPane"><div class="tabs" style="display:none"><button aria-pressed="true" id="resultsTab">Results</button><button aria-pressed="false" class="secondary" id="savedTab">Saved articles <span id="savedCount">0</span></button></div><div id="newsView"><section class="panel"><div class="toolbar"><div><strong id="heading">Search results</strong><p aria-live="polite" class="muted" id="status" role="status">Enter a topic and select Search reporting.</p></div><button class="secondary" id="export" type="button">Export saved CSV</button></div></section><section aria-live="polite" class="cards" id="cards"></section></div><section class="social-content" id="socialPanel"><h2 style="margin:0 0 8px">Social media reporting · Bluesky</h2><p aria-live="polite" class="muted" id="socialStatus" role="status">Search a topic to see public posts.</p><div class="cards" id="socialCards"></div><p class="muted notice">Social posts are unverified claims and commentary. Do not treat engagement or repetition as corroboration.</p></section></div></div><p class="muted">Data: GDELT DOC 2.0. Article titles, publication names and dates are supplied by the index. Saved items are stored only in this browser. No AI-generated summaries or credibility scores are claimed.</p></main><script>const $=id=>document.getElementById(id);let results=[],tab='results';let saved=[];try{saved=JSON.parse(localStorage.getItem('osint-saved')||'[]');if(!Array.isArray(saved))saved=[]}catch{saved=[]}function persist(){try{localStorage.setItem('osint-saved',JSON.stringify(saved))}catch{$('status').textContent='Browser storage unavailable; saved items may not persist.'}$('savedCount').textContent=saved.length}function text(tag,value,cls){const e=document.createElement(tag);e.textContent=value;if(cls)e.className=cls;return e}function render(){const items=tab==='saved'?saved:results;$('cards').replaceChildren();$('heading').textContent=tab==='saved'?'Saved articles':'Search results';if(!items.length){$('cards').append(text('p',tab==='saved'?'No saved articles yet.':'No articles to display.','muted'));return}for(const a of items){const card=text('article','','card');const meta=text('div',[(a.domain||'Unknown publisher'),formatDate(a.seendate),a.language||''].filter(Boolean).join(' · '),'meta');const title=text('h3',a.title||'Untitled report');const link=text('a','Read original article ↗');try{const u=new URL(a.url);if(!['https:','http:'].includes(u.protocol))throw Error();link.href=u.href;link.target='_blank';link.rel='noopener noreferrer'}catch{link.removeAttribute('href');link.textContent='Link unavailable'}const footer=text('footer','');const btn=text('button',saved.some(s=>s.url===a.url)?'Remove saved':'Save article',saved.some(s=>s.url===a.url)?'secondary':'');btn.type='button';btn.addEventListener('click',()=>{const i=saved.findIndex(s=>s.url===a.url);if(i>=0)saved.splice(i,1);else saved.unshift(a);persist();render()});footer.append(btn);card.append(meta,title,link,footer);$('cards').append(card)}}function formatDate(v){if(!v)return 'Date unavailable';const m=String(v).match(/^(\d{4})(\d{2})(\d{2})/);return m?`${m[1]}-${m[2]}-${m[3]}`:String(v).slice(0,16)}$('searchForm').addEventListener('submit',async e=>{e.preventDefault();const topic=$('topic').value.trim();if(topic.length<2){$('status').textContent='Enter at least two characters.';return}tab='results';tabs();$('status').textContent='Searching GDELT…';$('cards').replaceChildren();const btn=$('searchForm').querySelector('button');btn.disabled=true;try{const p=new URLSearchParams({q:topic,window:$('window').value,language:$('language').value});const r=await fetch('/api/search?'+p.toString());const data=await r.json();if(!r.ok)throw Error(data.error||'Search failed');results=Array.isArray(data.articles)?data.articles:[];const unique=new Map();for(const a of results){if(a.url&&!unique.has(a.url))unique.set(a.url,a)}results=[...unique.values()];$('status').textContent=`${results.length} articles found. Indexed reporting is not independent verification.`;summarize(results,data.source);render();searchSocial(topic)}catch(err){results=[];summarize([],null);searchSocial(topic);$('status').textContent=`Unable to retrieve reporting: ${err.message}. Try again later or use a narrower topic.`;render()}finally{btn.disabled=false}});function tabs(){$('resultsTab').setAttribute('aria-pressed',String(tab==='results'));$('savedTab').setAttribute('aria-pressed',String(tab==='saved'));$('resultsTab').className=tab==='results'?'':'secondary';$('savedTab').className=tab==='saved'?'':'secondary'}$('resultsTab').addEventListener('click',()=>{tab='results';tabs();render()});$('savedTab').addEventListener('click',()=>{tab='saved';tabs();render()});$('export').addEventListener('click',()=>{if(!saved.length){$('status').textContent='Save an article before exporting.';return}const fields=['title','domain','seendate','language','url'];const csv=[fields.join(','),...saved.map(a=>fields.map(f=>'"'+String(a[f]||'').replaceAll('"','""')+'"').join(','))].join('\r\n');const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='osint-saved.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)});
+
+async function searchSocial(topic){const status=$('socialStatus'),box=$('socialCards');box.replaceChildren();status.textContent='Searching public Bluesky posts…';try{const params=new URLSearchParams({q:topic});const r=await fetch('/api/social?'+params);const data=await r.json();if(!r.ok)throw Error(data.error||'Social search unavailable');const posts=Array.isArray(data.posts)?data.posts:[];status.textContent=`${posts.length} public posts retrieved. These are not verified reporting.`;if(!posts.length){box.append(text('p','No matching public posts found.','muted'));return}for(const post of posts){const card=text('article','','card');card.append(text('div',`${post.author||'Unknown author'} · ${post.createdAt?new Date(post.createdAt).toLocaleString():'Date unavailable'}`,'meta'));card.append(text('p',post.text||'Post text unavailable'));const link=text('a','View original Bluesky post ↗');try{const u=new URL(post.url);if(u.protocol!=='https:')throw Error();link.href=u.href;link.target='_blank';link.rel='noopener noreferrer'}catch{link.textContent='Link unavailable'}card.append(link);box.append(card)}}catch(err){status.textContent='Bluesky unavailable: '+err.message+'. News results above remain available.'}}
+let latestBrief='';
+function summarize(articles,source){
+  const panel=$('intelBody');panel.replaceChildren();latestBrief='';
+  if(!articles.length){$('intelStatus').textContent='Search a topic to see the reporting overview.';return}
+  const topic=$('topic').value.trim();
+  const named=articles.filter(a=>a.title&&a.url);
+  const publishers=new Set(named.map(a=>(a.domain||'').toLowerCase()).filter(Boolean));
+  const lead=text('p',`Here's what current indexed reporting covers about ${topic}. The headlines below highlight individual reports, not independently confirmed events.`);
+  lead.style.lineHeight='1.75';lead.style.fontSize='1.05rem';panel.append(lead);
+  const heading=text('h3','Key reports to review');heading.style.marginBottom='8px';panel.append(heading);
+  const list=document.createElement('ul');list.style.paddingLeft='22px';list.style.lineHeight='1.65';
+  for(const a of named.slice(0,4)){
+    const li=document.createElement('li');li.style.marginBottom='10px';
+    const title=text('strong',a.title.trim());li.append(title);
+    const detail=text('span',` · ${a.domain||'Publisher not specified'} · ${formatDate(a.seendate)}`,'muted');li.append(detail);
+    list.append(li);
+  }
+  if(!list.children.length)list.append(text('li','No usable article headlines were returned.'));
+  panel.append(list);
+  const context=text('p',`${articles.length} indexed articles from ${publishers.size} identified publishers were retrieved. These counts describe the search results, not independent corroboration.`,'muted');panel.append(context);
+  const gap=text('p','What remains unclear: the full context of these reports, whether claims are independently corroborated, and what developments may follow. Open the original articles below to evaluate the evidence.','notice');gap.style.lineHeight='1.65';panel.append(gap);
+  $('intelStatus').textContent='Reporting overview · Headline-based, no AI';
+  latestBrief=`OSINT Explorer — ${topic}\n\nREPORTING OVERVIEW\n${lead.textContent}\n\nKEY REPORTS\n`+named.slice(0,8).map((a,i)=>`${i+1}. ${a.title} (${a.domain||'publisher unspecified'}) ${a.url}`).join('\n')+`\n\nINFORMATION GAPS\n${gap.textContent}`;
+}
+$('copyBrief').addEventListener('click',async()=>{if(!latestBrief){$('intelStatus').textContent='Search for articles before copying a brief.';return}try{await navigator.clipboard.writeText(latestBrief);$('intelStatus').textContent='Research brief copied to clipboard.'}catch{$('intelStatus').textContent='Clipboard unavailable in this browser.'}});
+persist();</script><script>
+// Responsive workspace navigation; retains existing news, saved, and Bluesky handlers.
+(function(){
+ const ws=document.getElementById('workspace');
+ const nav=document.getElementById('viewNav');
+ const news=document.getElementById('newsView');
+ const social=document.getElementById('socialPanel');
+ const intel=document.getElementById('intelPanel');
+ const isMobile=()=>window.matchMedia('(max-width:850px)').matches;
+ let active='summary';
+ function show(view){
+   active=view;ws.dataset.view=view;
+   nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.view===view)));
+   if(view==='saved')document.getElementById('savedTab').click();
+   else if(view==='news')document.getElementById('resultsTab').click();
+   if(isMobile()){
+     intel.hidden=view!=='summary';
+     news.hidden=!(view==='news'||view==='saved');
+     social.hidden=view!=='bluesky';
+   }else{
+     intel.hidden=false;
+     news.hidden=!(view==='news'||view==='saved'||view==='summary');
+     social.hidden=view!=='bluesky';
+   }
+ }
+ nav.addEventListener('click',e=>{const b=e.target.closest('button[data-view]');if(b)show(b.dataset.view)});
+ window.addEventListener('resize',()=>show(active));
+ document.getElementById('searchForm').addEventListener('submit',()=>{if(isMobile())show('summary');else show('news')});
+ show(isMobile()?'summary':'news');
+})();
+</script></body></html>
